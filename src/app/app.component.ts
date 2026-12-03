@@ -520,6 +520,9 @@ export class AppComponent implements OnInit {
         this.messagingAuthService.createCustomToken(data.token)
     }).catch(error => {
         this.logger.error('[APP-COMP] SIGNINWITHCUSTOMTOKEN error::', error)
+        if (error && error.status === 401) {
+          this.handleRejectedToken()
+        }
     })
   }
 
@@ -826,6 +829,10 @@ export class AppComponent implements OnInit {
         this.messagingAuthService.createCustomToken(data.token)
       }).catch(error => {
         this.logger.error('[APP-COMP] initAuthentication SIGNINWITHCUSTOMTOKEN error::', error)
+        if (error && error.status === 401) {
+          this.handleRejectedToken()
+          return
+        }
         this.goToDashboardLogin()
       })
     } else {
@@ -1290,6 +1297,19 @@ export class AppComponent implements OnInit {
     // this.unsubscribe$.next();
     // this.unsubscribe$.complete();
     
+  }
+
+  /**
+   * The server rejected the stored token (expired session, rotated signing key...).
+   * Drop it, together with the dashboard's copy (same origin, shared storage), so
+   * neither app keeps showing an empty "logged in" UI, and send the agent to sign in.
+   */
+  private handleRejectedToken() {
+    this.logger.warn('[APP-COMP] stored token rejected (401): clearing the session and going to login')
+    this.tiledeskAuthService.logOut()
+    localStorage.removeItem('user')
+    const dashboardUrl = this.appConfigProvider.getConfig().dashboardUrl
+    window.location.href = dashboardUrl + '#/login'
   }
 
   goToDashboardLogin(){
