@@ -8,6 +8,9 @@
 ### **Copyright**: 
 *Tiledesk SRL*
 
+# 3.4.38
+- **fixed**: when the server rejects the stored token (expired session, rotated signing key) the agent is sent to login instead of staying on an empty conversation list
+
 # 3.4.37
 - Fixed: copy message inside a cross-origin iframe — falls back to document.execCommand('copy') when the Clipboard API is blocked by Permissions Policy, and the success toast is shown only if the copy succeeds.
 
