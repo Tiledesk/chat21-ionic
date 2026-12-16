@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Şifre en az 6 karakter olmalıdır.",
   "LABEL_LOGIN": "Giriş yapmak",
   "LABEL_LOGOUT": "Çıkış Yap",
+  "LABEL_BUSY": "Meşgul",
   "LABEL_WELCOME_TO": "Hoşgeldiniz",
   "LABEL_SIGNUP": "Üye olmak",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Zaten hesabınız var mı?",

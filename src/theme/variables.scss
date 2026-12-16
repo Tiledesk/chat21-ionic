@@ -83,7 +83,9 @@ body {
 
 
 
-@media (prefers-color-scheme: dark) {
+// Light-only for this release (same approach as dashboard). Dark theme = next step.
+// Was: @media (prefers-color-scheme: dark)
+@media false and (prefers-color-scheme: dark) {
   /*
    * Dark Colors
    * -------------------------------------------

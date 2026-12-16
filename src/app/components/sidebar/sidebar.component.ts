@@ -17,8 +17,10 @@ import { avatarPlaceholder, getColorBck } from 'src/chat21-core/utils/utils-user
 import { BRAND_BASE_INFO, LOGOS_ITEMS } from 'src/app/utils/utils-resources';
 import { getOSCode, hasRole } from 'src/app/utils/utils';
 import { PERMISSIONS } from 'src/app/utils/permissions.constants';
+import { INFO_MENU_ITEMS, InfoMenuItem } from 'src/app/utils/support-utils';
 import { ProjectUser } from 'src/chat21-core/models/projectUsers';
 import { ProjectUsersService } from 'src/app/services/project_users/project-users.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-sidebar',
@@ -40,6 +42,7 @@ export class SidebarComponent implements OnInit {
   isVisibleMON: boolean;
   isVisibleCNT: boolean;
   isVisibleAUT: boolean;
+  isVisibleDTB: boolean;
   isVisibleKNB: boolean;
   photo_profile_URL: string;
   project_id: string;
@@ -67,6 +70,11 @@ export class SidebarComponent implements OnInit {
   LOGOS_ITEMS = LOGOS_ITEMS;
   BRAND_BASE_INFO = BRAND_BASE_INFO;
   PERMISSIONS = PERMISSIONS;
+  INFO_MENU_ITEMS = INFO_MENU_ITEMS.filter(item => item.status === 'active');
+  appVersion = environment.version;
+  companyName = BRAND_BASE_INFO['COMPANY_NAME'] as string;
+  currentYear = new Date().getFullYear();
+
   constructor(
     public imageRepoService: ImageRepoService,
     public appStorageService: AppStorageService,
@@ -94,17 +102,62 @@ export class SidebarComponent implements OnInit {
 
 
   getStoredProjectAndUserRole() {
-    this.events.subscribe('storage:last_project',async (project) =>{
+    this.events.subscribe('storage:last_project', async (project) => {
       this.logger.log('[SIDEBAR] stored_project ', project)
-      if (project && project !== 'undefined') {
-        this.project_id = project.id_project.id
-        this.USER_ROLE = project.role;
-        this.buildURLs(this.USER_ROLE)
-        this.projectUser = await this.projectUsersService.getProjectUserByProjectId(project.id_project.id)
-        this.roles = this.checkRoles()
-        this.logger.log('[SIDEBAR] roles ', this.roles)
+      await this.applyStoredProject(project)
+    })
+
+    // Re-apply after auth: projectUsersService.initialize() runs in goOnLine
+    this.events.subscribe('go:online', async () => {
+      try {
+        const raw = localStorage.getItem('last_project')
+        if (raw) {
+          await this.applyStoredProject(JSON.parse(raw))
+        }
+      } catch (err) {
+        this.logger.error('[SIDEBAR] - re-apply project on go:online ', err)
       }
     })
+
+    // Hydrate from storage if project-item published before this subscriber attached
+    try {
+      const raw = localStorage.getItem('last_project')
+      if (raw) {
+        this.applyStoredProject(JSON.parse(raw))
+      }
+    } catch (err) {
+      this.logger.error('[SIDEBAR] - GET STORED PROJECT ', err)
+    }
+  }
+
+  private async applyStoredProject(project: any) {
+    if (!project || project === 'undefined' || !project.id_project) {
+      return
+    }
+    const projectId = project.id_project._id || project.id_project.id
+    if (!projectId) {
+      return
+    }
+    this.project_id = projectId
+    this.USER_ROLE = project.role
+    this.buildURLs(this.USER_ROLE)
+
+    // Stored last_project IS a ProjectUser — set roles immediately so icons don't wait on API.
+    // (getProjectUserByProjectId often runs before projectUsersService.initialize in goOnLine)
+    this.projectUser = project
+    this.roles = this.checkRoles()
+    this.logger.log('[SIDEBAR] roles (from stored project) ', this.roles)
+
+    try {
+      const fresh = await this.projectUsersService.getProjectUserByProjectId(projectId)
+      if (fresh) {
+        this.projectUser = fresh
+        this.roles = this.checkRoles()
+        this.logger.log('[SIDEBAR] roles (from API) ', this.roles)
+      }
+    } catch (err) {
+      this.logger.warn('[SIDEBAR] getProjectUserByProjectId failed, keeping stored projectUser', err)
+    }
   }
 
   buildURLs(USER_ROLE) {
@@ -115,6 +168,7 @@ export class SidebarComponent implements OnInit {
       KNOWLEDGEBASE: `${base}/knowledge-bases`,
       BOTS: `${base}/bots`,
       MONITOR: `${base}/wsrequests`,
+      DATATABLES: `${base}/data-tables`,
       WHATSAPP: `${base}/automations`,
       CONTACTS: `${base}/contacts`,
       APPSTORE: `${base}/app-store`,
@@ -122,6 +176,7 @@ export class SidebarComponent implements OnInit {
       ACTIVITIES: `${base}/activities`,
       HISTORY: `${base}/history`,
       SETTINGS: USER_ROLE !== 'agent' ? `${base}/widget-set-up` : `${base}/cannedresponses`,
+      SUPPORT: `${base}/support`,
       TILEDESK: 'https://www.tiledesk.com'
     };
 
@@ -301,6 +356,7 @@ setQueryParamsForAll(queryParams: any) {
     this.isVisibleMON = getOSCode("MON", this.public_Key);
     this.isVisibleCNT = getOSCode("CNT", this.public_Key);
     this.isVisibleAUT = getOSCode("AUT", this.public_Key);
+    this.isVisibleDTB = getOSCode("DTB", this.public_Key);
     this.isVisibleKNB = getOSCode("KNB", this.public_Key);
 
   }
@@ -312,6 +368,7 @@ setQueryParamsForAll(queryParams: any) {
         'KB_READ',
         'FLOWS_READ',
         'INBOX_READ',
+        'DATATABLES_READ',
         'AUTOMATIONSLOG_READ',
         'LEADS_READ',
         'ANALYTICS_READ',
@@ -403,6 +460,11 @@ setQueryParamsForAll(queryParams: any) {
       'Flows',
       'Knowledgebases',
       'WhatsAppBroadcasts',
+      'DataTables',
+      'HelpCenter',
+      'Help',
+      'Feedback',
+      'WhatsNew',
       'LABEL_CONTACTS',
       'Apps',
       'Analytics',
@@ -413,6 +475,25 @@ setQueryParamsForAll(queryParams: any) {
     this.translationsMap = this.translateService.translateLanguage(keys);
   }
 
+  onSupportMenuOption(item: InfoMenuItem) {
+    this.logger.log('[SIDEBAR] onSupportMenuOption', item);
+    switch (item.key) {
+      case 'FEEDBACK':
+      case 'CHANGELOG':
+        if (item.src) {
+          window.open(item.src, '_blank');
+        }
+        break;
+      case 'SUPPORT':
+        this.goToSupportPage();
+        break;
+    }
+  }
+
+  goToSupportPage() {
+    const url = this.URLS.SUPPORT || (this.DASHBOARD_URL + (this.project_id || '') + '/support');
+    window.open(url, '_self');
+  }
 
   changeAvailabilityState(IS_AVAILABLE) {
 

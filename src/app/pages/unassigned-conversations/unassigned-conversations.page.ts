@@ -311,7 +311,10 @@ export class UnassignedConversationsPage implements OnInit, OnChanges {
     console.log('linkkkk', link, iframeWin.contentWindow.document)
     let head = iframeWin.contentWindow.document.getElementsByTagName('head')[0];
     head.appendChild(link);
-    iframeWin.contentWindow.document.body.classList.add(data.type) //ADD class to body element as theme type ('light', 'dark', 'custom')
+    // Light-only release: never apply dark on the iframe body
+    const themeType = data.type === 'dark' ? 'light' : data.type
+    iframeWin.contentWindow.document.body.classList.remove('dark', 'light', 'custom')
+    iframeWin.contentWindow.document.body.classList.add(themeType)
     return;
   }
 

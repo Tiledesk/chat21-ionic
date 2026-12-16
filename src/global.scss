@@ -299,6 +299,7 @@ select:-webkit-autofill:focus {
     // background-color: var(--sidebar-background-color);
     background-color: var(--sidebar-header-background);
     color: var(--sidebar-color);
+    border-right: 1px solid var(--navbar-border-color);
 
     transition-property: top, bottom, width;
     transition-duration: 0.2s, 0.2s, 0.35s;
@@ -356,14 +357,16 @@ select:-webkit-autofill:focus {
     text-align: center;
     cursor: pointer;
     position: absolute;
-    // top: 80px;
     border-radius: 50%;
-    // padding: 4px;
+    padding: 4px;
+    width: 35px;
+    height: 35px;
+    box-sizing: content-box;
+    line-height: 0;
+    font-size: 0;
     -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
     left: 50%;
-    width: 35px;
-    height: 35px;
 }
 
 .sidebar-avatar-container .sidebar-avatar {
@@ -377,21 +380,22 @@ select:-webkit-autofill:focus {
     max-width: 35px;
 }
 
-
 .status-icon {
     position: absolute;
-    // width: 14px;
-    // height: 14px;
-    // bottom: 8px;
-    // left: 61px;
-    border: 2px solid #2d323e;
+    width: 14px;
+    height: 14px;
+    bottom: 8px;
+    left: 61px;
+    border: 2px solid var(--sidebar-header-background);
     border-radius: 50%;
-    // background-color: #4caf50;
+    background-color: #4caf50;
+}
 
-    left: 26px;
-    bottom: -1px;
-    width: 12px;
-    height: 12px;
+.small-sidebar-status-icon {
+    left: 29px !important;
+    bottom: 3px !important;
+    width: 12px !important;
+    height: 12px !important;
 }
 
 .small-sidebar-camera-icon {
@@ -410,11 +414,11 @@ select:-webkit-autofill:focus {
 }
 
 .sidebar--isBusy-icon-wpr {
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
     position: absolute;
-    top: -5px;
-    right: 25px;
+    top: 0px;
+    right: 29px;
 }
 
 @media (max-width: 991px) {
@@ -609,10 +613,10 @@ select:-webkit-autofill:focus {
     max-height: 40px;
 }
 .small-sidebar-avatar {
-    top: 13px;
+    top: 8px;
 }
 .small-sidebar-avatar-with-avatar {
-    top: 13px;
+    top: 8px;
 }
 
 .small-sidebar-status-text {
@@ -626,10 +630,10 @@ select:-webkit-autofill:focus {
 }
 /* // NK end NEW: AVATAR ON THE SIDEBAR  */
 
-/* SIDEBAR NAV ITEMS  */
+/* SIDEBAR NAV ITEMS — active hit target (match dashboard light chrome) */
 
 .item-active a {
-    background-color: transparent !important;
+    background-color: var(--sidebar-background-item-hover) !important;
     box-shadow: none !important;
     -webkit-box-shadow: none !important;
 }

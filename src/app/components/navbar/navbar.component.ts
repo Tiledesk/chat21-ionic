@@ -116,16 +116,60 @@ export class NavbarComponent implements OnInit {
   }
 
   getStoredProjectAndUserRole() {
-    this.events.subscribe('storage:last_project',async (project) =>{
+    this.events.subscribe('storage:last_project', async (project) => {
       this.logger.log('[NAVBAR] stored_project ', project)
-      if (project && project !== 'undefined') {
-        this.project = project;
-        this.USER_ROLE = project.role;
-        this.projectUser = await this.projectUsersService.getProjectUserByProjectId(project.id_project.id)
-        this.roles = this.checkRoles()
-        console.log('[SIDEBAR] roles ', this.roles)
+      await this.applyStoredProject(project)
+    })
+
+    // Re-apply after auth: projectUsersService.initialize() runs in goOnLine
+    this.events.subscribe('go:online', async () => {
+      try {
+        const raw = localStorage.getItem('last_project')
+        if (raw) {
+          await this.applyStoredProject(JSON.parse(raw))
+        }
+      } catch (err) {
+        this.logger.error('[NAVBAR] - re-apply project on go:online ', err)
       }
     })
+
+    // Hydrate from storage if project-item published before this subscriber attached
+    try {
+      const raw = localStorage.getItem('last_project')
+      if (raw) {
+        this.applyStoredProject(JSON.parse(raw))
+      }
+    } catch (err) {
+      this.logger.error('[NAVBAR] - GET STORED PROJECT ', err)
+    }
+  }
+
+  private async applyStoredProject(project: any) {
+    if (!project || project === 'undefined' || !project.id_project) {
+      return
+    }
+    const projectId = project.id_project._id || project.id_project.id
+    if (!projectId) {
+      return
+    }
+    this.project = project
+    this.USER_ROLE = project.role
+
+    // Stored last_project IS a ProjectUser — set roles immediately so navbar items don't wait on API
+    this.projectUser = project
+    this.roles = this.checkRoles()
+    this.logger.log('[NAVBAR] roles (from stored project) ', this.roles)
+
+    try {
+      const fresh = await this.projectUsersService.getProjectUserByProjectId(projectId)
+      if (fresh) {
+        this.projectUser = fresh
+        this.roles = this.checkRoles()
+        this.logger.log('[NAVBAR] roles (from API) ', this.roles)
+      }
+    } catch (err) {
+      this.logger.warn('[NAVBAR] getProjectUserByProjectId failed, keeping stored projectUser', err)
+    }
   }
 
   getOSCODE() {

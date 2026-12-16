@@ -1,16 +1,26 @@
+:host {
+    font-family: var(--chrome-font-family);
+}
+
 .navbar-absolute{
-    padding-top: 5px;
     z-index: 1;
-    padding-bottom: 5px;
-    border-bottom: 1px solid var(--border-color-base);
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--navbar-border-color);
+    border-radius: 0;
     -webkit-font-smoothing: auto;
     font-weight: 300;
+    min-height: var(--nav-bar-heigth);
+    height: var(--nav-bar-heigth);
+    max-height: var(--nav-bar-heigth);
 }
 
 .navbar{
     background-color: var(--navbar-background);
-    color: var(--text-base-color);
+    color: var(--navbar-text-color);
     min-height: var(--nav-bar-heigth);
+    height: var(--nav-bar-heigth);
+    max-height: var(--nav-bar-heigth);
     transition: all 150ms ease 0s;
 }
 
@@ -41,6 +51,16 @@ ion-navbar{
 
     display: inline-flex;
     align-items: center;
+    gap: 4px;
+}
+
+.navbar-divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background-color: var(--navbar-border-color);
+    flex-shrink: 0;
+    list-style: none;
 }
 
 .navbar-left{
@@ -53,14 +73,17 @@ ion-navbar{
 }
 
 .title{
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 30px;
+    letter-spacing: -0.01em; // ~-0.16px at 16px — match dashboard navbar-brand
+    font-family: var(--chrome-font-family);
+    color: var(--navbar-text-color);
 }
 
 .simulate-visitor-btn{
     font-size: 12px;
-    padding: 0px 15px !important;
-    max-height: 24px;
-    font-family: 'Poppins';
+    font-family: var(--chrome-font-family);
 
     box-shadow: unset;
     text-transform: none;
@@ -68,6 +91,46 @@ ion-navbar{
     border: unset;
     color: inherit;
 
+}
+
+.navbar-icon-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border-radius: 8px;
+    min-width: 36px;
+
+    &:hover {
+        background-color: var(--navbar-menu-hover-background);
+    }
+}
+
+svg.navbar-lucide-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--navbar-text-color);
+    fill: none !important;
+    flex-shrink: 0;
+    vertical-align: middle;
+
+    * {
+        fill: none !important;
+        stroke: currentColor !important;
+    }
+}
+
+.project-caret-icon {
+    flex-shrink: 0;
+    margin-right: 0;
+    margin-left: 0;
+    transition: transform 0.15s ease;
+}
+
+.all-projects a svg.navbar-lucide-icon,
+.add-project a svg.navbar-lucide-icon {
+    margin-right: 6px;
+    width: 16px;
+    height: 16px;
 }
 
 .btn{
@@ -89,21 +152,45 @@ ion-navbar{
 }
 
 .project-dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     max-width: 180px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: var(--header-font-family);
+    font-family: var(--chrome-font-family);
     line-height: 1.4;
 
-    .material-icons{
-        font-size: 20px;
+    .project-dropdown-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+
+    .project-caret-icon {
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+    }
+
+    &[aria-expanded="true"] .project-caret-icon {
+        transform: rotate(180deg);
     }
 }
 
 button.btn.project-dropdown {
-    padding-top: 4px;
-    padding-bottom: 4px;
+    height: 36px;
+    border-radius: 8px;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 400;
+
+    &:hover {
+        background-color: var(--navbar-menu-hover-background);
+    }
+}
+
+.dropdown-toggle:after {
+    display: none;
 }
 
 li{
@@ -112,8 +199,9 @@ li{
 }
 
 .dropdown-menu {
-    border-radius: 3px;
-    box-shadow: 0 2px 5px 0 rgb(0, 0, 0, 0.26);
+    border-radius: 8px;
+    border: 1px solid var(--navbar-menu-border-color);
+    box-shadow: none;
 
     position: absolute;
     top: 100%;
@@ -125,43 +213,47 @@ li{
     min-width: 160px;
     padding: 5px 0;
     margin: 2px 0 0;
-    font-size: 14px;
+    font-size: 13px;
+    font-family: var(--chrome-font-family);
     text-align: left;
     list-style: none;
-    background-color: var(--dropdown-menu-background);
+    background-color: var(--navbar-menu-background);
     -webkit-background-clip: padding-box;
     background-clip: padding-box;
-    color: inherit;
+    color: var(--navbar-menu-text-color);
     max-height: 240px;
     overflow-y: auto;
 }
 
 .dropdown-menu:not(.open){
-    margin-top: -20px;
+    margin-top: 2px;
     opacity: 0;
     visibility: hidden;
     display: block;
+    pointer-events: none;
 }
 
 .dropdown-menu.open{
-    margin-top: 12px; //0;
+    margin-top: 2px;
     opacity: 1;
     visibility: visible;
     display: block;
-    transition: all 150ms linear;
+    pointer-events: auto;
+    transition: opacity 150ms linear;
 }
 
 .dropdown-menu li {
     position: relative;
 
     .li-selected{
-        color: var(--dropdown-menu-selected-color);
-        background-color: var(--dropdown-menu-selected-background);
+        color: var(--navbar-menu-check-color);
+        background-color: var(--navbar-menu-hover-background);
+        font-weight: 500;
     }
 
     &.all-projects,
     &.add-project{
-        color: var(--dropdown-menu-item-color);
+        color: var(--navbar-menu-text-color);
         i{
             padding-right: 5px; 
             margin-bottom: 2px; 
@@ -178,7 +270,7 @@ li{
 }
 
 .dropdown-menu .divider{
-    background-color: var(--dropdown-divider-color);
+    background-color: var(--navbar-menu-border-color);
     margin: 5px 0;
 
     height: 1px;
@@ -189,14 +281,14 @@ li{
     font-size: 13px;
     padding: 10px 20px;
     margin: 0 5px;
-    border-radius: 2px;
-    transition: all 150ms linear;
+    border-radius: 8px;
+    transition: background-color 150ms linear, color 150ms linear;
 
     display: block;
     clear: both;
     font-weight: 400;
     line-height: 1.42857143;
-    color: var(--dropdown-menu-color);
+    color: var(--navbar-menu-text-color);
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -205,10 +297,18 @@ li{
         vertical-align: middle;
     }
 
-    &:hover{
-        background-color: var(--dropdown-menu-hover-background);
-        color: var(--dropdown-menu-hover-color);
-        box-shadow: 0 12px 20px -10px rgba(var(--dropdown-menu-hover-color), 0.28), 0 4px 20px 0 rgba(0, 0, 0, 0.12), 0 7px 8px -5px rgba(var(--dropdown-menu-hover-color), 0.2);
+    &:hover,
+    &:focus,
+    &:active{
+        background-color: var(--navbar-menu-hover-background) !important;
+        color: var(--navbar-menu-check-color) !important;
+        box-shadow: none;
+    }
+
+    &.li-selected {
+        background-color: var(--navbar-menu-hover-background);
+        color: var(--navbar-menu-check-color);
+        font-weight: 500;
     }
 
     &.project-item-row {
@@ -243,9 +343,10 @@ li{
                 margin-right: 4px;
                 min-width: 140px;
                 padding: 4px 0;
-                background-color: var(--dropdown-menu-background);
-                border-radius: 3px;
-                box-shadow: 0 2px 5px 0 rgb(0, 0, 0, 0.26);
+                background-color: var(--navbar-menu-background);
+                border: 1px solid var(--navbar-menu-border-color);
+                border-radius: 8px;
+                box-shadow: none;
                 z-index: 1001;
                 list-style: none;
 
@@ -262,13 +363,14 @@ li{
                     align-items: center;
                     padding: 8px 16px;
                     font-size: 13px;
-                    color: var(--dropdown-menu-color);
+                    color: var(--navbar-menu-text-color);
                     cursor: pointer;
                     white-space: nowrap;
 
                     &:hover {
-                        background-color: var(--dropdown-menu-hover-background);
-                        color: var(--dropdown-menu-hover-color);
+                        background-color: var(--navbar-menu-hover-background);
+                        color: var(--navbar-menu-check-color);
+                        box-shadow: none;
                     }
                 }
             }

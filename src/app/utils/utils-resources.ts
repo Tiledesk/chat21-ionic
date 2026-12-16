@@ -8,7 +8,8 @@ export const BRAND_BASE_INFO: { [key: string] : string | boolean} ={
     META_TITLE:"Tiledesk - Open Source Live Chat",
     DOCS: true,
     LOGOUT_ENABLED: true,
-    DISPLAY_EDIT_PROFILE: true
+    DISPLAY_EDIT_PROFILE: true,
+    SUPPORT_MENU: true
 }
 
 export var LOGOS_ITEMS: { [key: string] : { label: string | boolean, icon: string }} ={

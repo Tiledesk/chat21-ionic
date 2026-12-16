@@ -29,6 +29,8 @@ export const PERMISSIONS = {
 
   RATING_READ:'rating_read',
 
+  DATATABLES_READ: 'datatables_read',
+
   AUTOMATIONSLOG_READ: "automationslog_read",
   AUTOMATIONSLOG_CREATE: "automationslog_create",
 

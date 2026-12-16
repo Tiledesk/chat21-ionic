@@ -7,7 +7,6 @@ import { ImageRepoService } from 'src/chat21-core/providers/abstract/image-repo.
 import { AppStorageService } from 'src/chat21-core/providers/abstract/app-storage.service';
 import { MessagingAuthService } from 'src/chat21-core/providers/abstract/messagingAuth.service';
 import { WebsocketService } from 'src/app/services/websocket/websocket.service';
-import { skip } from 'rxjs/operators';
 import { AppConfigProvider } from 'src/app/services/app-config';
 import { EventsService } from 'src/app/services/events-service';
 import { TEAMMATE_STATUS, tranlatedLanguage } from '../../../chat21-core/utils/constants';
@@ -268,6 +267,8 @@ export class SidebarUserDetailsComponent implements OnInit, OnChanges, OnDestroy
   translateLabels() {
     let keys= [
       'EditProfile',
+      'Language',
+      'HelpCenter',
       'LABEL_BUSY',
       'LABEL_LOGOUT',
       'SubscriptionPaymentProblem',
@@ -283,6 +284,8 @@ export class SidebarUserDetailsComponent implements OnInit, OnChanges, OnDestroy
                           .set('LABEL_NOT_AVAILABLE', text['LABEL_NOT_AVAILABLE'] )
                           .set('LABEL_INACTIVE', text['LABEL_INACTIVE'])
                           .set('EditProfile', text['EditProfile'])
+                          .set('Language', text['Language'])
+                          .set('HelpCenter', text['HelpCenter'])
                           .set('LABEL_BUSY', text['LABEL_BUSY'])
                           .set('LABEL_LOGOUT', text['LABEL_LOGOUT'])
                           .set('SubscriptionPaymentProblem', text['SubscriptionPaymentProblem'])
@@ -338,37 +341,19 @@ export class SidebarUserDetailsComponent implements OnInit, OnChanges, OnDestroy
 
   listenToCurrentStoredProject() {
     this.events.subscribe('storage:last_project', projectObjct => {
-      if (projectObjct && projectObjct !== 'undefined') {
-        // this.logger.log('[SIDEBAR-USER-DETAILS] - GET STORED PROJECT ', projectObjct)
-
-        //TODO: recuperare info da root e non da id_project
-        this.project = {
-          _id: projectObjct['id_project']['_id'],
-          name: projectObjct['id_project']['name'],
-          profile: projectObjct['id_project']['profile'],
-          isActiveSubscription: projectObjct['id_project']['isActiveSubscription'],
-          trialExpired: projectObjct['id_project']['trialExpired'],
-          teammateStatus: getUserStatusFromProjectUser(projectObjct as any)
-        }
-        if (this.project.profile.type === 'free') {
-
-          if (this.project.trialExpired === false) {
-            this.getProPlanTrialTranslation();
-          } else if (this.project.trialExpired === true) {
-            this.getFreePlanTranslation();
-          }
-        } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'pro') {
-          this.getProPlanTranslation();
-        } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'enterprise') {
-          this.getEnterprisePlanTranslation();
-        }
-
-        this.wsService.subscriptionToWsCurrentProjectUserAvailability(this.project._id, projectObjct._id);
-        if (this.tiledeskToken) {
-          this.getProjects();
-        }
-      }
+      this.applyStoredProject(projectObjct);
     })
+
+    // Hydrate from storage in case project-item published before this subscriber attached
+    // (race more visible when ion-split-pane remounts under 768px)
+    try {
+      const raw = localStorage.getItem('last_project');
+      if (raw) {
+        this.applyStoredProject(JSON.parse(raw));
+      }
+    } catch (err) {
+      this.logger.error('[SIDEBAR-USER-DETAILS] - GET STORED PROJECT ', err)
+    }
 
     try {
       this.tiledeskToken = this.appStorageService.getItem('tiledeskToken');
@@ -378,6 +363,61 @@ export class SidebarUserDetailsComponent implements OnInit, OnChanges, OnDestroy
       // this.logger.log('[SIDEBAR-USER-DETAILS] - GET STORED TOKEN ', this.tiledeskToken)
     } catch (err) {
       this.logger.error('[SIDEBAR-USER-DETAILS] - GET STORED TOKEN ', err)
+    }
+  }
+
+  private applyStoredProject(projectObjct: any) {
+    if (!projectObjct || projectObjct === 'undefined' || !projectObjct['id_project']) {
+      return;
+    }
+
+    //TODO: recuperare info da root e non da id_project
+    this.project = {
+      _id: projectObjct['id_project']['_id'],
+      name: projectObjct['id_project']['name'],
+      profile: projectObjct['id_project']['profile'],
+      isActiveSubscription: projectObjct['id_project']['isActiveSubscription'],
+      trialExpired: projectObjct['id_project']['trialExpired'],
+      teammateStatus: getUserStatusFromProjectUser(projectObjct as any)
+    }
+
+    // Set status/role/busy from project-user immediately (do not wait only for WS)
+    const status = getUserStatusFromProjectUser(projectObjct as any);
+    if (status) {
+      this.selectedStatus = status.id;
+      this.TEAMMATE_STATUS = this.TEAMMATE_STATUS.slice(0);
+    }
+    if (projectObjct['isBusy'] !== undefined) {
+      this.IS_BUSY = projectObjct['isBusy'];
+    }
+    if (projectObjct['role']) {
+      this.USER_ROLE = projectObjct['role'];
+      this.translateUserRole(this.USER_ROLE);
+    }
+
+    this.profile_name_translated = null;
+    if (this.project.profile) {
+      if (this.project.profile.type === 'free') {
+        if (this.project.trialExpired === false) {
+          this.getProPlanTrialTranslation();
+        } else if (this.project.trialExpired === true) {
+          this.getFreePlanTranslation();
+        } else {
+          this.profile_name_translated = this.project.profile.name;
+        }
+      } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'pro') {
+        this.getProPlanTranslation();
+      } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'enterprise') {
+        this.getEnterprisePlanTranslation();
+      } else if (this.project.profile.name) {
+        // Growth / Scale / Plus / Premium / Custom / Sandbox / …
+        this.profile_name_translated = this.project.profile.name;
+      }
+    }
+
+    this.wsService.subscriptionToWsCurrentProjectUserAvailability(this.project._id, projectObjct._id);
+    if (this.tiledeskToken) {
+      this.getProjects();
     }
   }
 
@@ -407,20 +447,25 @@ export class SidebarUserDetailsComponent implements OnInit, OnChanges, OnDestroy
   }
 
   listenTocurrentProjectUserUserAvailability$() {
-    this.wsService.currentProjectUserAvailability$.pipe(skip(1)).subscribe((projectUser) => {
+    // BehaviorSubject: do not skip(1) — that dropped the current value after remounts
+    // (e.g. ion-split-pane when crossing < 768px) and left the status select empty.
+    this.wsService.currentProjectUserAvailability$.subscribe((projectUser: any) => {
         this.logger.log('[SIDEBAR-USER-DETAILS] - $UBSC TO WS USER AVAILABILITY & BUSY STATUS RES ', projectUser);
 
-        if (projectUser) {
-          const status = getUserStatusFromProjectUser(projectUser as any);
-          if (status) {
-            this.selectedStatus = status.id;
-            this.logger.debug('[SIDEBAR-USER-DETAILS] - PROFILE_STATUS selected option', status.name);
-            this.TEAMMATE_STATUS = this.TEAMMATE_STATUS.slice(0);
-          }
-          this.IS_BUSY = projectUser['isBusy']
-          this.USER_ROLE = projectUser['role']
-          this.translateUserRole(this.USER_ROLE)
+        // Initial value is []
+        if (!projectUser || Array.isArray(projectUser)) {
+          return;
         }
+
+        const status = getUserStatusFromProjectUser(projectUser);
+        if (status) {
+          this.selectedStatus = status.id;
+          this.logger.debug('[SIDEBAR-USER-DETAILS] - PROFILE_STATUS selected option', status.name);
+          this.TEAMMATE_STATUS = this.TEAMMATE_STATUS.slice(0);
+        }
+        this.IS_BUSY = projectUser['isBusy']
+        this.USER_ROLE = projectUser['role']
+        this.translateUserRole(this.USER_ROLE)
 
       }, (error) => {
         this.logger.error('[SIDEBAR-USER-DETAILS] - $UBSC TO WS USER AVAILABILITY & BUSY STATUS error ', error);

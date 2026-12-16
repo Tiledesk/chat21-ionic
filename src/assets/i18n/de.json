@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Das Passwort muss mindestens 6 Zeichen lang sein.",
   "LABEL_LOGIN": "Anmeldung",
   "LABEL_LOGOUT": "Ausloggen",
+  "LABEL_BUSY": "Beschäftigt",
   "LABEL_WELCOME_TO": "Willkommen zu",
   "LABEL_SIGNUP": "Anmelden",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Sie haben bereits ein Konto?",

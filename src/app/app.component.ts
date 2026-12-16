@@ -328,7 +328,14 @@ export class AppComponent implements OnInit {
     this.listenToPostMsgs();
 
     this.loadStyle(JSON.parse(localStorage.getItem('custom_style')));
+    this.forceLightTheme();
     this.triggerOnInit('onInit')
+  }
+
+  /** Release: light theme only; ignore OS / stored / postMessage dark. */
+  private forceLightTheme() {
+    document.body.classList.remove('dark');
+    document.body.classList.add('light');
   }
 
 
@@ -473,6 +480,7 @@ export class AppComponent implements OnInit {
 
       /** remove style INFO from storage */
       localStorage.removeItem('custom_style')
+      this.forceLightTheme()
 
       return;
     } 
@@ -488,14 +496,17 @@ export class AppComponent implements OnInit {
     let head = document.getElementsByTagName('head')[0];
     head.appendChild(link);
     
-    /** add class to body element as theme type ('light', 'dark', 'custom') */
-    document.body.classList.add(data.type) 
+    /** add class to body — dark forced to light until dark theme is restyled */
+    document.body.classList.remove('dark', 'light', 'custom')
+    const themeType = data.type === 'dark' ? 'light' : data.type
+    document.body.classList.add(themeType)
+    this.forceLightTheme()
     
     /** publish event to 
      *  - info-support-group component 
      *  - unassigned-conversations component
     */
-    this.events.publish('style', data)
+    this.events.publish('style', { ...data, type: themeType })
 
     // var iframeWin = <HTMLIFrameElement>document.getElementById("iframeConsole")
     // if(iframeWin){
@@ -831,7 +842,12 @@ export class AppComponent implements OnInit {
           this.handleRejectedToken()
           return
         }
-        this.goToDashboardLogin()
+        if (!this.isLocalDevHost()) {
+          this.goToDashboardLogin()
+        } else if (!this.hadBeenCalledOpenModal) {
+          this.authModal = this.presentModal('initAuthentication-error');
+          this.hadBeenCalledOpenModal = true;
+        }
       })
     } else {
       this.logger.warn('[APP-COMP] >>> I AM NOT LOGGED IN <<<')
@@ -850,10 +866,16 @@ export class AppComponent implements OnInit {
             this.hadBeenCalledOpenModal = true;
           }
         }, 1000)
-      }else {
+      }else if (!this.isLocalDevHost()) {
+        // Desktop + supportMode: dashboard login. Keep localhost on the chat modal.
         this.goToDashboardLogin()
       }
     }
+  }
+
+  private isLocalDevHost(): boolean {
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1';
   }
 
 
@@ -1296,6 +1318,13 @@ export class AppComponent implements OnInit {
     this.logger.warn('[APP-COMP] stored token rejected (401): clearing the session and going to login')
     this.tiledeskAuthService.logOut()
     localStorage.removeItem('user')
+    if (this.isLocalDevHost()) {
+      if (!this.hadBeenCalledOpenModal) {
+        this.authModal = this.presentModal('handleRejectedToken');
+        this.hadBeenCalledOpenModal = true;
+      }
+      return
+    }
     const dashboardUrl = this.appConfigProvider.getConfig().dashboardUrl
     window.location.href = dashboardUrl + '#/login'
   }

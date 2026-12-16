@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Lösenordet måste vara minst 6 tecken.",
   "LABEL_LOGIN": "Logga in",
   "LABEL_LOGOUT": "Logga ut",
+  "LABEL_BUSY": "Upptagen",
   "LABEL_WELCOME_TO": "Välkommen till",
   "LABEL_SIGNUP": "Bli Medlem",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Har du redan ett konto?",

@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Құпия сөз кемінде 6 таңбадан тұруы керек.",
   "LABEL_LOGIN": "Кіру",
   "LABEL_LOGOUT": "Шығу",
+  "LABEL_BUSY": "Бос емес",
   "LABEL_WELCOME_TO": "Қош келдіңіз",
   "LABEL_SIGNUP": "Тіркелу",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Есептік жазбаңыз бар ма?",

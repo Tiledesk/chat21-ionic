@@ -18,9 +18,12 @@ import { HtmlEntitiesEncodePipe } from 'src/app/directives/html-entities-encode.
 import { ImageViewerComponent } from 'src/app/components/image-viewer/image-viewer.component';
 import { SidebarComponent } from 'src/app/components/sidebar/sidebar.component';
 import { SidebarUserDetailsComponent } from 'src/app/components/sidebar-user-details/sidebar-user-details.component';
+import { SidebarUserMenuComponent } from 'src/app/components/sidebar-user-menu/sidebar-user-menu.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatIconModule } from '@angular/material/icon';
 import { SafeHtmlPipe } from '../directives/safe-html.pipe';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { createTranslateLoader } from 'src/chat21-core/utils/utils';
@@ -68,6 +71,7 @@ import { FilterPipe } from '../pipe/filter.pipe';
      NavbarComponent,
      SidebarComponent,
      SidebarUserDetailsComponent,
+     SidebarUserMenuComponent,
     
      //DIRECTIVES
     AutofocusDirective,
@@ -119,7 +123,7 @@ import { FilterPipe } from '../pipe/filter.pipe';
     NavbarComponent,
     SidebarComponent,
     SidebarUserDetailsComponent,
-    
+    SidebarUserMenuComponent,
 
    //DIRECTIVES
     AutofocusDirective,
@@ -143,6 +147,8 @@ import { FilterPipe } from '../pipe/filter.pipe';
     MatTooltipModule,
     MatSlideToggleModule,
     MatSnackBarModule,
+    MatMenuModule,
+    MatIconModule,
     CommonModule,
     IonicModule,
     MomentModule,

@@ -1,17 +1,22 @@
+:host {
+  font-family: var(--chrome-font-family);
+}
 
 ::ng-deep .custom-mat-tooltip {
   background-color: var(--tooltip-bckground);
   color: var(--tooltip-color) !important;
   font-size: 12px  !important;
   border-radius: 2px !important;
-  font-family: 'Poppins' !important;
+  font-family: var(--chrome-font-family) !important;
 }
 
 .sidebar-is-busy-icon {
-  font-size: 12px;
+  font-size: 16px;
   color: #feb92c;
-  background-color: #2d323e;
+  background-color: var(--sidebar-header-background);
   border-radius: 50%;
+  width: 16px;
+  height: 16px;
 }
 
 
@@ -21,9 +26,6 @@
 }
 
 .logoBrand{
-  width: 100%;
-  height: 60px;
-
   svg path:first-child {
     fill: #F18876
   }
@@ -32,7 +34,56 @@
   }
 
   img{
-    width: 30px;
+    width: 24px;
+    height: auto;
+  }
+}
+
+.sb-last-item {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+::ng-deep .mat-menu-panel.menuElementSupport {
+  margin-left: 65px !important;
+  position: relative;
+  top: 30px;
+  font-family: var(--chrome-font-family);
+
+  .mat-menu-content {
+    padding: 0 !important;
+  }
+
+  .mat-menu-item {
+    font-size: 14px;
+    letter-spacing: normal !important;
+    font-family: var(--chrome-font-family);
+    color: var(--navbar-menu-text-color);
+  }
+
+  .mat-menu-item mat-icon,
+  .mat-menu-item .mat-icon {
+    height: 20px;
+    width: 20px;
+    font-size: 20px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    color: var(--icon-color) !important;
+    font-family: 'Material Icons' !important;
+  }
+
+  .mat-menu-item:hover mat-icon,
+  .mat-menu-item:hover .mat-icon {
+    color: var(--sidebar-hover-icon-color) !important;
+  }
+
+  .mat-menu-footer {
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #647491;
+    font-weight: 400;
+    border-top: 1px solid #ddd;
+    font-family: var(--chrome-font-family);
   }
 }
 
@@ -43,13 +94,8 @@ svg ellipse {
 }
 
 div > a > i {
-  // font-size: 20px;
-  // float: left;
-  // margin-right: 15px;
-  // line-height: 30px;
   width: 60px;
   text-align: center;
-  // color: #a9afbb;
   color: var(--sidebar-icon-color);
 }
 
@@ -58,38 +104,33 @@ svg:hover ellipse {
   fill: var(--sidebar-hover-icon-color);
 }
 
-.nav-custom > div:not(.sidebar-separator):hover {
+.nav-custom > div:not(.sidebar-separator):hover > a {
   background-color: var(--sidebar-background-item-hover);
-  & > a > i {
-    // background-color: #eee;
-    color: var(--sidebar-hover-icon-color);
-  }
-
-  & path,
-  ellipse {
-    fill: var(--sidebar-hover-icon-color);
-  }
 }
 
+.nav-custom > div:not(.sidebar-separator):hover > a > i {
+  color: var(--sidebar-hover-icon-color);
+}
 
+.nav-custom > div:not(.sidebar-separator):hover path,
+.nav-custom > div:not(.sidebar-separator):hover ellipse {
+  fill: var(--sidebar-hover-icon-color);
+}
 
-
-.item-active  {
+div.item-active > a {
   background-color: var(--sidebar-background-item-hover);
 }
 
 .item-active svg path,
 .item-active svg ellipse{
   height: 40px;
-  // background-color: #3ea9f5;
   fill: var(--sidebar-active-icon) !important;
   pointer-events: none;
 }
 
 #sidebaravatar-altenative-user-avatar {
-  // line-height: 2.9;
   font-weight: 400;
-  font-family: "Poppins";
+  font-family: var(--chrome-font-family);
   left: 50%;
   top: 50%;
   -webkit-transform: translate(-50%, -50%);
@@ -98,40 +139,87 @@ svg:hover ellipse {
   font-size:14px
 }
 
-// #sidebar_wrapper::-webkit-scrollbar {
-//   width: 6px;
-// }
-// #sidebar_wrapper::-webkit-scrollbar-track {
-//   background-color: #1c2b45;
-// }
-// #sidebar_wrapper::-webkit-scrollbar-thumb {
-//   background-color: #3c485b;
-//   border-radius: 3px;
-// }
-
-
-
 .nav-custom{
   display: flex;
   align-items: center;
   flex-direction: column;
+  width: 100%;
 
   > div {
-    height: 50px;
-    width: 50px;
     margin-top: 5px;
     margin-bottom: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--sidebar-background-item-border-radius);
-  }
+    width: 100%;
 
+    > a {
+      height: 36px;
+      width: 36px;
+      border-radius: var(--sidebar-background-item-border-radius);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+
+      &:hover {
+        background-color: var(--sidebar-background-item-hover);
+      }
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+
+      svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+        flex-shrink: 0;
+      }
+    }
+  }
 }
 
 .sidebar-separator{
   height: unset !important;
-  width: unset !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex-shrink: 0;
+  }
+}
+
+#data-tables-anchor-wpr {
+  .sidebar-beta-badge-icon {
+    position: absolute;
+    top: -5px;
+    left: 16px;
+    font-weight: 500;
+    font-size: 8px;
+    color: var(--sidebar-icon-color);
+    pointer-events: none;
+  }
+
+  &:hover .sidebar-beta-badge-icon {
+    color: var(--sidebar-hover-icon-color);
+  }
+
+  &.item-active .sidebar-beta-badge-icon,
+  &.item-active:hover .sidebar-beta-badge-icon {
+    color: var(--sidebar-active-icon);
+  }
 }
 
 .sidebar-separator > svg > path,
@@ -139,12 +227,40 @@ svg:hover ellipse {
   fill: var(--sidebar-inactive-icon);
 }
 
+// ---------------------------------------------------------------
+// LUCIDE ICONS (stroke icons, inline SVG)
+// Generic `svg path { fill }` rules above would fill the outlines.
+// ---------------------------------------------------------------
+svg.lucide {
+  color: var(--sidebar-icon-color);
+  fill: none !important;
+  overflow: visible;
+  flex-shrink: 0;
 
-// .sidebar-up{
-//   position: absolute;
-//   top: 0;
-// }
-// .sidebar-bottom{
-//   position: absolute;
-//   bottom: 0;
-// }
+  * {
+    fill: none !important;
+    stroke: currentColor !important;
+  }
+
+  circle[fill="currentColor"] {
+    fill: currentColor !important;
+  }
+}
+
+.nav-custom > div:hover > a svg.lucide,
+.sidebar-up > div:hover > a svg.lucide,
+.sidebar-bottom > div:hover > a svg.lucide {
+  color: var(--sidebar-hover-icon-color);
+}
+
+.item-active svg.lucide,
+div.item-active > a svg.lucide {
+  color: var(--sidebar-active-icon) !important;
+}
+
+div.item-active a span svg.lucide *,
+.item-active svg.lucide * {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+

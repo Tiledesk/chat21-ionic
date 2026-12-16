@@ -529,37 +529,74 @@ export class ConversationListPage implements OnInit {
   }
 
   listenToCurrentStoredProject() {
-    this.events.subscribe('storage:last_project', async(projectObjct) => {
-      if (projectObjct && projectObjct !== 'undefined') {
-        this.logger.log('[CONVS-LIST-PAGE] - GET STORED PROJECT ', projectObjct)
+    this.events.subscribe('storage:last_project', async (projectObjct) => {
+      await this.applyStoredProjectForHeader(projectObjct)
+    })
 
-        //TODO: recuperare info da root e non da id_project
-        this.project = {
-          _id: projectObjct['id_project']['_id'],
-          name: projectObjct['id_project']['name'],
-          profile: projectObjct['id_project']['profile'],
-          isActiveSubscription: projectObjct['id_project']['isActiveSubscription'],
-          trialExpired: projectObjct['id_project']['trialExpired']
+    this.events.subscribe('go:online', async () => {
+      try {
+        const raw = localStorage.getItem('last_project')
+        if (raw) {
+          await this.applyStoredProjectForHeader(JSON.parse(raw))
         }
-
-        if (this.project.profile.type === 'free') {
-
-          if (this.project.trialExpired === false) {
-            this.profile_name_translated = this.translationMapHeader.get('ProPlanTrial');
-          } else if (this.project.trialExpired === true) {
-             this.profile_name_translated = this.translationMapHeader.get('FreePlan');
-          }
-        } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'pro') {
-          this.profile_name_translated = this.translationMapHeader.get('PaydPlanNamePro');
-        } else if (this.project.profile.type === 'payment' && this.project.profile.name === 'enterprise') {
-          this.profile_name_translated = this.translationMapHeader.get('PaydPlanNameEnterprise');
-        }
-
-        this.projectUser = await this.projectUsersService.getProjectUserByProjectId(this.project._id)
-        this.rolesHeader = this.checkCannedResponsesRoles();
-        this.logger.log('[CONVS-LIST-PAGE] - GET PROJECT USER ROLES ', this.rolesHeader)
+      } catch (err) {
+        this.logger.error('[CONVS-LIST-PAGE] - re-apply project on go:online ', err)
       }
     })
+
+    try {
+      const raw = localStorage.getItem('last_project')
+      if (raw) {
+        this.applyStoredProjectForHeader(JSON.parse(raw))
+      }
+    } catch (err) {
+      this.logger.error('[CONVS-LIST-PAGE] - GET STORED PROJECT ', err)
+    }
+  }
+
+  private async applyStoredProjectForHeader(projectObjct: any) {
+    if (!projectObjct || projectObjct === 'undefined' || !projectObjct['id_project']) {
+      return
+    }
+
+    this.logger.log('[CONVS-LIST-PAGE] - GET STORED PROJECT ', projectObjct)
+
+    //TODO: recuperare info da root e non da id_project
+    this.project = {
+      _id: projectObjct['id_project']['_id'],
+      name: projectObjct['id_project']['name'],
+      profile: projectObjct['id_project']['profile'],
+      isActiveSubscription: projectObjct['id_project']['isActiveSubscription'],
+      trialExpired: projectObjct['id_project']['trialExpired']
+    }
+
+    if (this.project.profile?.type === 'free') {
+      if (this.project.trialExpired === false) {
+        this.profile_name_translated = this.translationMapHeader.get('ProPlanTrial');
+      } else if (this.project.trialExpired === true) {
+        this.profile_name_translated = this.translationMapHeader.get('FreePlan');
+      }
+    } else if (this.project.profile?.type === 'payment' && this.project.profile?.name === 'pro') {
+      this.profile_name_translated = this.translationMapHeader.get('PaydPlanNamePro');
+    } else if (this.project.profile?.type === 'payment' && this.project.profile?.name === 'enterprise') {
+      this.profile_name_translated = this.translationMapHeader.get('PaydPlanNameEnterprise');
+    }
+
+    // Use stored ProjectUser immediately (API may run before projectUsersService.initialize)
+    this.projectUser = projectObjct
+    this.rolesHeader = this.checkCannedResponsesRoles()
+    this.logger.log('[CONVS-LIST-PAGE] - GET PROJECT USER ROLES (stored) ', this.rolesHeader)
+
+    try {
+      const fresh = await this.projectUsersService.getProjectUserByProjectId(this.project._id)
+      if (fresh) {
+        this.projectUser = fresh
+        this.rolesHeader = this.checkCannedResponsesRoles()
+        this.logger.log('[CONVS-LIST-PAGE] - GET PROJECT USER ROLES (API) ', this.rolesHeader)
+      }
+    } catch (err) {
+      this.logger.warn('[CONVS-LIST-PAGE] getProjectUserByProjectId failed, keeping stored projectUser', err)
+    }
   }
 
   listenTocurrentProjectUserUserAvailability$() {

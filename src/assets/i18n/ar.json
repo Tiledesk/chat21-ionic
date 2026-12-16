@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
   "LABEL_LOGIN": "تسجيل الدخول",
   "LABEL_LOGOUT": "تسجيل خروج",
+  "LABEL_BUSY": "مشغول",
   "LABEL_WELCOME_TO": "مرحبا بك في",
   "LABEL_SIGNUP": "اشتراك",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "هل لديك حساب؟",

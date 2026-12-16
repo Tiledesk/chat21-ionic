@@ -17,7 +17,7 @@ body {
     --padding-conversation-detail: 10px;
     --border-radius-item: 16px;
     --border-radius-content: 16px;
-    --sidebar-width: 70px;
+    --sidebar-width: 52px;
     
     --bubble-blue: rgb(0, 153, 255);
 
@@ -128,39 +128,52 @@ body {
 
     // ***** Navbar: start ***** //
     --header-font-family: "Poppins", "Roboto", "Arial", sans-serif;
+    --chrome-font-family: Geist, system-ui, sans-serif;
     --text-base-color: #555;
     --navbar-background: #ffffff;
-    --nav-bar-heigth: 60px;
+    --navbar-text-color: #09090b;
+    --navbar-border-color: #e4e4e7;
+    --navbar-menu-background: #fff;
+    --navbar-menu-border-color: #e4e4e7;
+    --navbar-menu-text-color: #09090b;
+    --navbar-menu-hover-background: rgba(0, 0, 0, 0.04);
+    --navbar-menu-check-color: #1565c0;
+    --nav-bar-heigth: 61px;
     --simulate-btn-background: #3ecf8e;
     --simulate-btn-color: #fff;
-    
-    --dropdown-menu-background: #fff;
-    --dropdown-menu-color: #333;
-    --dropdown-menu-item-color: #0f0e0e;
-    --dropdown-menu-selected-background: #eee;
-    --dropdown-menu-selected-color: #4285f4; 
-    --dropdown-menu-hover-background: #3ea9f5;
-    --dropdown-menu-hover-color: #fff;
-    --dropdown-divider-color: rgba(0,0,0,.12);
-    --dropdown-section-title: rgb(118,149,165);
-    // ***** Navbar: start ***** //
+
+    // Used by navbar project dropdown (navbar-only consumers today)
+    --dropdown-menu-background: var(--navbar-menu-background);
+    --dropdown-menu-color: var(--navbar-menu-text-color);
+    --dropdown-menu-item-color: var(--navbar-menu-text-color);
+    --dropdown-menu-selected-background: var(--navbar-menu-hover-background);
+    --dropdown-menu-selected-color: var(--navbar-menu-check-color);
+    --dropdown-menu-hover-background: var(--navbar-menu-hover-background);
+    --dropdown-menu-hover-color: var(--navbar-menu-text-color);
+    --dropdown-divider-color: var(--navbar-menu-border-color);
+    --dropdown-section-title: #71717b;
+    // ***** Navbar: end ***** //
 
     // ***** Sidebar: start ***** //
-    --sidebar-background-color: #1e2129;
-    --sidebar-header-background: #2d323e;
-    --sidebar-color: #fff;
-    --sidebar-icon-color: #fff;
-    --sidebar-hover-icon-color: #a9afbb;
-    --sidebar-background-item-hover : rgba(248, 248, 248, 0.251);
+    --sidebar-background-color: #ffffff;
+    --sidebar-header-background: #ffffff;
+    --sidebar-color: #09090b;
+    --sidebar-icon-color: #52525b;
+    --sidebar-hover-icon-color: #09090b;
+    --sidebar-background-item-hover: rgba(0, 0, 0, 0.05);
     --sidebar-background-item-border-radius: 12px;
-    --sidebar-active-icon: #3ea9f5;
-    --sidebar-inactive-icon: #647491;
-    --sidebar-user-detail-color: #a9afbb;
-    --sidebar-user-detail-profile-color: #00d5ff;
-    --sidebar-user-detail-select-background: #2d323e;
-    --sidebar-user-profile-select-background: #2d323e;
-    --sidebar-user-detail-select-hover-background: rgba(255, 255, 255, .05);
-    --sidebar-user-detail-select-color: #fff;
+    --sidebar-active-icon: #1565c0;
+    --sidebar-inactive-icon: #71717b;
+    --sidebar-user-detail-background: #ffffff;
+    --sidebar-user-detail-border: #e4e4e7;
+    --sidebar-user-detail-text: #09090b;
+    --sidebar-user-detail-color: #71717b;
+    --sidebar-user-detail-profile-color: #1565c0;
+    --sidebar-user-detail-section-background: #f4f4f5;
+    --sidebar-user-detail-select-background: #ffffff;
+    --sidebar-user-profile-select-background: #ffffff;
+    --sidebar-user-detail-select-hover-background: #e4e4e7;
+    --sidebar-user-detail-select-color: #09090b;
     --tooltip-bckground: #2d323e;
     --tooltip-color: white;
     // ***** Sidebar: end ***** //

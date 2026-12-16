@@ -26,6 +26,10 @@ export function getOSCode(key: string, token: string): boolean {
 
 
 export function hasRole(projectUser: ProjectUser, role: string ): boolean {
+  if (!projectUser) {
+    return false
+  }
+
   let roles = ['owner', 'admin', 'agent'];
   if(roles.includes(projectUser.role)){
     return true

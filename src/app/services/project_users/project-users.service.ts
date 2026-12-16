@@ -44,6 +44,15 @@ export class ProjectUsersService {
   }
 
   public getProjectUserByProjectId(project_id:  string): Promise<ProjectUser> {
+    // Token/base URL may not be set yet if called before goOnLine initialize()
+    if (!this.tiledeskToken) {
+      this.tiledeskToken = this.appStorageService.getItem('tiledeskToken')
+    }
+    if (!this.SERVER_BASE_URL || !this.tiledeskToken) {
+      this.logger.warn('[TILEDESK-SERVICE] getProjectUserByProjectId skipped: service not initialized')
+      return Promise.resolve(null)
+    }
+
     const url = this.SERVER_BASE_URL + project_id + '/project_users/me';
     this.logger.log('[TILEDESK-SERVICE]- GET PROJECT-USER BY USER-ID - URL', url);
 

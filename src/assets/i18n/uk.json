@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Пароль має містити не менше 6 символів.",
   "LABEL_LOGIN": "Увійти",
   "LABEL_LOGOUT": "Вийти",
+  "LABEL_BUSY": "Зайнятий",
   "LABEL_WELCOME_TO": "Ласкаво просимо до",
   "LABEL_SIGNUP": "зареєструватися",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Вже є аккаунт?",

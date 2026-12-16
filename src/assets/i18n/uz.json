@@ -91,6 +91,7 @@
   "LABEL_ERROR_PASSWORD": "Parol kamida 6 ta belgidan iborat bo'lishi kerak.",
   "LABEL_LOGIN": "Kirish",
   "LABEL_LOGOUT": "Chiqish",
+  "LABEL_BUSY": "Band",
   "LABEL_WELCOME_TO": "Ga Xush kelibsiz",
   "LABEL_SIGNUP": "Ro'yxatdan o'tish",
   "LABEL_ALREDY_HAVE_AN_ACCOUNT": "Hisobingiz bormi?",
