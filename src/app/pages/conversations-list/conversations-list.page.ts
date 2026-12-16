@@ -61,6 +61,7 @@ import { ProjectUsersService } from 'src/app/services/project_users/project-user
 import { PROJECTS_STORAGE_KEY } from 'src/chat21-core/utils/constants';
 import { ProjectService } from 'src/app/services/projects/project.service';
 
+
 @Component({
   selector: 'app-conversations-list',
   templateUrl: './conversations-list.page.html',
@@ -127,6 +128,8 @@ export class ConversationListPage implements OnInit {
     { id: 3, name: 'Inactive', avatar: 'assets/img/teammate-status/inactive.svg', label: "LABEL_INACTIVE" },
   ];
   // PROJECT AVAILABILITY INFO: end
+
+  hideUnassignedConversations: boolean = false;
 
   constructor(
     private router: Router,
@@ -228,7 +231,6 @@ export class ConversationListPage implements OnInit {
   ngOnInit() {
     this.getAppConfigToHideDiplayBtns();
     this.getOSCODE();
-    this.loadAndStoreProjects();
   }
 
   /**
@@ -282,7 +284,8 @@ export class ConversationListPage implements OnInit {
     this.supportMode = this.g.supportMode;
     this.archived_btn =  getParameterValue('archivedButton', appConfig)
     this.writeto_btn =  getParameterValue('writeToButton', appConfig)
-    this.logger.debug('[CONVS-LIST-PAGE] parameters supportMode/archived_btn/writeto_btn', this.supportMode, this.archived_btn, this.writeto_btn)
+    this.hideUnassignedConversations =  getParameterValue('hideUnassignedConversations', appConfig)
+    this.logger.debug('[CONVS-LIST-PAGE] parameters supportMode/archived_btn/writeto_btn/hideUnassignedConversations', this.supportMode, this.archived_btn, this.writeto_btn, this.hideUnassignedConversations)
 
 
     const sound_status = localStorage.getItem('dshbrd----sound')
@@ -429,6 +432,11 @@ export class ConversationListPage implements OnInit {
     // save conversationHandler in chatManager
     this.chatManager.setConversationsHandler(this.conversationsHandlerService)
     this.showPlaceholder = false
+    
+    // Hide loading spinner if there are no conversations
+    if (this.conversations.length === 0) {
+      this.loadingIsActive = false
+    }
   }
 
   // private manageStoredConversations() {
@@ -494,6 +502,7 @@ export class ConversationListPage implements OnInit {
       // this.events.unsubscribe('profileInfoButtonClick:logout')
       if (goonline === true) {
         this.displayNewConvsItem = true
+        this.loadAndStoreProjects();
       }
     })
   }

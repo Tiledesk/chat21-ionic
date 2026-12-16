@@ -45,7 +45,9 @@ import { ProjectService } from './services/projects/project.service';
 import { ContactsService } from './services/contacts/contacts.service';
 import { TiledeskService } from './services/tiledesk/tiledesk.service';
 import { Project } from 'src/chat21-core/models/projects';
+import { BRAND_BASE_INFO } from './utils/utils-resources';
 import { ProjectUsersService } from './services/project_users/project-users.service';
+import { ProjectUser } from 'src/chat21-core/models/projectUsers';
 
 @Component({
   selector: 'app-root',
@@ -97,8 +99,6 @@ export class AppComponent implements OnInit {
   IS_ON_MOBILE_DEVICE: boolean = true
   SUPPORT_MODE: boolean;
   // private isOnline: boolean = false;
-
-  wsService: WebSocketJs;
 
   constructor(
     private platform: Platform,
@@ -169,6 +169,7 @@ export class AppComponent implements OnInit {
       }
     }, { capture: true });
   }
+
 
   listenChatAlreadyOpenWithoutParamsInMobileMode() {
     this.events.subscribe('noparams:mobile', (isAlreadyOpenInMobileMode) => {
@@ -298,6 +299,10 @@ export class AppComponent implements OnInit {
         this.zone = new NgZone({}); // a cosa serve?
 
         this.SUPPORT_MODE = this.g.supportMode
+        this.logger.info('[APP-COMP] this.SUPPORT_MODE', this.SUPPORT_MODE)
+
+        BRAND_BASE_INFO['LOGOUT_ENABLED'] = this.g.logOut
+        this.logger.info('[APP-COMP] this.logOut', BRAND_BASE_INFO['LOGOUT_ENABLED'])
       }
 
     });
@@ -341,7 +346,7 @@ export class AppComponent implements OnInit {
 
   listenToPostMsgs() {
     window.addEventListener("message", (event) => {
-      this.logger.log("[APP-COMP] message event ", event);
+      // this.logger.log("[APP-COMP] message event ", event);
 
       if (event && event.data && event.data.action && event.data.parameter) {
         if (event.data.action === 'openJoinConversationModal') {
@@ -550,9 +555,6 @@ export class AppComponent implements OnInit {
       this.statusBar.styleLightContent();
       this.navService.init(this.sidebarNav, this.detailNav);
       this.tiledeskAuthService.initialize(this.appConfigProvider.getConfig().apiUrl);
-      this.tiledeskService.initialize(this.appConfigProvider.getConfig().apiUrl)
-      this.projectService.initialize(this.appConfigProvider.getConfig().apiUrl);
-      this.contactsService.initialize(this.appConfigProvider.getConfig().apiUrl)
       
       // this.currentUserService.initialize();
       this.chatManager.initialize();
@@ -897,7 +899,8 @@ export class AppComponent implements OnInit {
       // console.log('[APP-COMP] PLATFORM', PLATFORM_MOBILE, 'route.snapshot', this.route.snapshot);
       if (!IDConv) {
         this.logger.log('[APP-COMP]  navigateByUrl -- conversations-list');
-        this.router.navigateByUrl('conversations-list')
+        const queryString = window.location.search; // restituisce ad es. "?jwt=...&tiledesk_supportMode=false"
+        this.router.navigateByUrl('conversations-list' + queryString);
       }
       // this.router.navigateByUrl(pageUrl);
       // this.navService.setRoot(ConversationListPage, {});
@@ -1143,18 +1146,28 @@ export class AppComponent implements OnInit {
     this.events.subscribe('profileInfoButtonClick:logout', this.subscribeProfileInfoButtonLogOut);
     this.events.subscribe('unservedRequest:count', this.subscribeUnservedRequestCount)
     this.events.subscribe('convList:onConversationSelected', this.subscribeConversationSelected)
+    this.events.subscribe('project:reload-subscriptions', () => {
+      this.logger.log('[APP-COMP] project:reload-subscriptions');
+      this.initProjectSubscriptions();
+    });
     this.conversationsHandlerService.conversationAdded.subscribe((conversation: ConversationModel) => {
       this.logger.log('[APP-COMP] ***** subscribeConversationAdded *****', conversation);
       if (conversation && conversation.is_new === true && this.isInitialized) {
         this.manageTabNotification('conv_added', conversation.sound)
         this.manageEventNewConversation(conversation)
+        //UPDATE NOTIFICATION FOR NEW CONVERSATION COUNT 
+        this.triggerOnUpdateNewConversationBadge(this.conversationsHandlerService.countIsNew());
       }
       if(conversation) this.updateConversationsOnStorage()
     });
 
     this.conversationsHandlerService.conversationChanged.subscribe((conversation: ConversationModel) => {
       // console.log('[APP-COMP] ***** subscribeConversationChanged conversation: ', conversation);
-      if(conversation)  this.updateConversationsOnStorage();
+      if(conversation){
+        this.updateConversationsOnStorage();
+        //UPDATE NOTIFICATION FOR NEW CONVERSATION COUNT 
+        this.triggerOnUpdateNewConversationBadge(this.conversationsHandlerService.countIsNew());
+      }  
     });
 
     this.conversationsHandlerService.conversationChangedDetailed.subscribe((changes: {value: ConversationModel, previousValue: ConversationModel}) => {
@@ -1182,6 +1195,8 @@ export class AppComponent implements OnInit {
       if(conversation) { 
         this.updateConversationsOnStorage();
         this.segmentResolved(conversation);
+        //UPDATE NOTIFICATION FOR NEW CONVERSATION COUNT 
+        this.triggerOnUpdateNewConversationBadge(this.conversationsHandlerService.countIsNew());
         this.router.navigateByUrl('conversation-detail/'); //redirect to basePage
       }
     });
@@ -1200,12 +1215,7 @@ export class AppComponent implements OnInit {
     // this.logger.info('initialize FROM [APP-COMP] - [APP-COMP] - GO-ONLINE isOnline ', this.isOnline);
     // clearTimeout(this.timeModalLogin);
     const tiledeskToken = this.tiledeskAuthService.getTiledeskToken();
-    const serverBaseURL = this.appConfigProvider.getConfig().apiUrl
-    // const supportmode = this.appConfigProvider.getConfig().supportMode;
-    // this.logger.log('[APP-COMP] - GO-ONLINE - supportmode ', supportmode);
-    // if (supportmode === true) {
-    //   this.connetWebsocket() // moved in the comp project-item
-    // }
+    const serverBaseURL = this.appConfigProvider.getConfig().apiUrl 
     
     const currentUser = this.tiledeskAuthService.getCurrentUser();
     this.setLanguage(currentUser);
@@ -1215,17 +1225,19 @@ export class AppComponent implements OnInit {
     this.chatManager.setCurrentUser(currentUser);
 
     this.tiledeskService.initialize(serverBaseURL)
-    this.projectService.initialize(serverBaseURL)
     this.projectUsersService.initialize(serverBaseURL)
+    this.projectService.initialize(serverBaseURL)
     this.contactsService.initialize(serverBaseURL)
 
+    
+    this.initProjectSubscriptions();
 
     this.events.publish('go:online', true);
     // this.chatManager.startApp();
 
 
     //INIT WEBSOCKET
-    this.connetWebsocket(tiledeskToken)
+    this.connectWebsocket(tiledeskToken);
 
     // ----------------------------------------------
     // PUSH NOTIFICATIONS
@@ -1330,23 +1342,104 @@ export class AppComponent implements OnInit {
   }
 
   goToDashboardLogin(){
-    let DASHBOARD_URL = this.appConfigProvider.getConfig().dashboardUrl + '#/login'
-    const myWindow = window.open(DASHBOARD_URL, '_self');
-    myWindow.focus();
+    // let DASHBOARD_URL = this.appConfigProvider.getConfig().dashboardUrl + '#/login'
+    // const myWindow = window.open(DASHBOARD_URL, '_self');
+    // myWindow.focus();
   }
 
-  connetWebsocket(tiledeskToken) {
+  connectWebsocket(tiledeskToken: string) {
+    if (!tiledeskToken) {
+      this.logger.warn('[APP-COMP] connectWebsocket - missing tiledeskToken');
+      return;
+    }
 
-    this.logger.log('[WEBSOCKET-JS] connetWebsocket called in [PROJECT-ITEM] tiledeskToken ', tiledeskToken)
-    const appconfig = this.appConfigProvider.getConfig();
-    this.logger.log('[WEBSOCKET-JS] connetWebsocket called in [PROJECT-ITEM] wsUrl ', appconfig.wsUrl)
-    const WS_URL = appconfig.wsUrl + '?token=' + tiledeskToken
-    this.logger.log('[WEBSOCKET-JS] connetWebsocket called in [PROJECT-ITEM] wsUrl ', WS_URL)
-    this.webSocketJs.init(
-      WS_URL
+    const appConfig = this.appConfigProvider.getConfig();
+    const wsUrl = appConfig?.wsUrl;
+    if (!wsUrl) {
+      this.logger.warn('[APP-COMP] connectWebsocket - missing wsUrl in app config');
+      return;
+    }
+
+    const WS_URL = wsUrl + '?token=' + tiledeskToken;
+    this.logger.log('[APP-COMP] connectWebsocket - WS_URL ', WS_URL);
+    this.webSocketJs.init(WS_URL);
+  }
+
+  initProjectSubscriptions() {
+    const storedProject = this.getStoredProject();
+    const publishResolvedProject = (projects: ProjectUser[], currentProject: ProjectUser) => {
+      if (!storedProject) {
+        localStorage.setItem('last_project', JSON.stringify(currentProject));
+      }
+      this.events.publish('project:ws-subscriptions-init', { projects, currentProject });
+      this.events.publish('storage:last_project', currentProject);
+      this.logger.log('[APP-COMP] initProjectSubscriptions - currentProject ', currentProject);
+    };
+
+    if (!storedProject) {
+      this.logger.log('[APP-COMP] No valid stored project, fetching remote');
+      this.projectService.getProjects().subscribe((projects) => {
+          let project: ProjectUser | undefined;
+
+          if (this.g.projectID) {
+            project = projects.find((p) => p.id_project?._id === this.g.projectID);
+          }
+          if (!project) {
+            project = projects[0];
+          }
+          if (!project) {
+            this.logger.warn('[APP-COMP] No projects returned from API');
+            return;
+          }
+          publishResolvedProject(projects, project);
+        },
+        (error) => this.logger.error('[APP-COMP] GET PROJECTS ERROR', error)
+      );
+      return;
+    }
+
+    this.projectService.getProjects().subscribe((projects) => {
+        const currentProject = projects.find((p) => p.id_project?._id === storedProject.id_project?._id) || storedProject;
+        publishResolvedProject(projects, currentProject);
+      },(error) => {
+        this.logger.error('[APP-COMP] GET PROJECTS ERROR (stored)', error);
+        this.events.publish('project:ws-subscriptions-init', { projects: [storedProject], currentProject: storedProject });
+        this.events.publish('storage:last_project', storedProject);
+      }
     );
   }
 
+  private getStoredProject(): ProjectUser | null {
+    try {
+      const raw = localStorage.getItem('last_project');
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw);
+      if (this.isValidStoredProject(parsed)) {
+        return parsed;
+      }
+      this.logger.warn('[APP-COMP] Invalid stored project schema, clearing storage');
+      localStorage.removeItem('last_project');
+      return null;
+    } catch (err) {
+      this.logger.error('[APP-COMP] Error parsing stored project', err);
+      localStorage.removeItem('last_project');
+      return null;
+    }
+  }
+
+  private isValidStoredProject(obj: any): obj is ProjectUser {
+    return (
+      obj &&
+      typeof obj === 'object' &&
+      obj.id_project &&
+      typeof obj.id_project === 'object' &&
+      typeof obj.id_project._id === 'string' &&
+      typeof obj._id === 'string' &&
+      typeof obj.role === 'string'
+    );
+  }
 
   webSocketClose() {
     this.logger.log('[APP-COMP] - GO-OFFLINE - webSocketClose');
@@ -1442,7 +1535,8 @@ export class AppComponent implements OnInit {
 
   subscribeConversationSelected= (conversation: ConversationModel) => {
     if(conversation && conversation.is_new){
-      this.audio_NewConv.pause()
+      this.audio_NewConv.pause();
+      this.conversationsHandlerService.setConversationRead(conversation.uid)
     }
   }
 
@@ -1518,6 +1612,9 @@ export class AppComponent implements OnInit {
         this.logger.debug('[APP-COMP]-CONVS - INIT CONV CONVS 2', conversations)
         this.events.publish('appcompSubscribeToConvs:loadingIsActive', false);
       }
+
+      //INIT NOTIFICATION FOR NEW CONVERSATION COUNT 
+      this.triggerOnUpdateNewConversationBadge(this.conversationsHandlerService.countIsNew());
     });
 
   }
@@ -1798,6 +1895,11 @@ export class AppComponent implements OnInit {
   private triggerOnInit(event){
     const detailOBJ = { event: event, isLogged: true, user: this.tiledeskAuthService.getCurrentUser() }
     this.triggerEvents.triggerOnInit(detailOBJ)
+  }
+
+  private triggerOnUpdateNewConversationBadge(count: number){
+    const detailOBJ = { event: 'onUpdateNewConversationBadge', count: count.toString() }
+    this.triggerEvents.triggerOnUpdateNewConversationBadge(detailOBJ)
   }
 
 

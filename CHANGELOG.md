@@ -11,22 +11,46 @@
 # 3.4.38
 - **fixed**: when the server rejects the stored token (expired session, rotated signing key) the agent is sent to login instead of staying on an empty conversation list
 
+# 3.4.38-rc1
+- **fixed**: when the server rejects the stored token (expired session, rotated signing key) the agent is sent to login instead of staying on an empty conversation list
+
 # 3.4.37
 - Fixed: copy message inside a cross-origin iframe — falls back to document.execCommand('copy') when the Clipboard API is blocked by Permissions Policy, and the success toast is shown only if the copy succeeds.
 
-# 3.4.36
-- Release of 3.4.36-rc1, tested on stage on 2026-10-26; no code change.
+# 3.4.36-rc2
+- **fixed**: copy message inside a cross-origin iframe — falls back to `document.execCommand('copy')` when the Clipboard API is blocked by Permissions Policy, and the success toast is shown only if the copy succeeds.
 
-# 3.4.36-rc1
-- **added**: operators can leave a conversation started by a flow (Leave button, desktop and mobile; leave confirmation text accurate when no flow invited the operator)
-- **added**: chatbot messages with `attributes.commands` are shown together with their buttons (flow buttons expanded for operators)
-- **added**: webhook channel icon for flow-started conversations
-- **bug-fixed**: empty-list message shown after leaving or removing the last conversation
+# 3.4.35-rc3
+- **added**: conversations started by a webhook flow — webhook channel icon in the list and conversation header, and archive confirmation ("started by an automated flow") before closing.
+- **added**: Leave button for operators on webhook-flow conversations (confirmation, error toast, double-click guard); the server reassigns the flow's question or lets the flow continue.
+- **added**: bot messages with `attributes.commands` (Reply V2) are expanded like in the web widget, so operators see and can click the chatbot's buttons; button echo follows `show_echo`.
+- **changed**: buttons stay clickable on the last non-info message (the "X added" info line no longer hides them).
+- **fixed**: the conversation list shows "No conversation yet" when the last conversation is removed by the flow, a handoff or a close from the dashboard (instead of loading placeholders).
+- **fixed**: null guards on lead details for conversations without attributes.
 
-# 3.4.35 in PROD
-- **added**: tiledesk_project_ID url variable to define a base project
-- **added**: MPA feature token to active/inactive the multi-project availability section in user-detail panel
-- **changed**: wss 
+# 3.4.35-rc2
+- **changed**: conversations-list — `hideUnassignedConversations` is now read from chat-config via `getParameterValue` instead of a hardcoded value.
+- **changed**: conversations-list — default value for `hideUnassignedConversations` set to `false` (unassigned block visible unless explicitly hidden in config).
+
+# 3.4.35-rc1
+- **added**: `hideUnassignedConversations` chat-config / environment flag — when enabled, hides the unassigned-conversations block (`app-project-item`) in conversations-list.
+- **added**: `getUserStatusFromProjectUser()` in `chat21-core/utils/utils.ts` — maps `user_available` and `profileStatus` to the corresponding `TEAMMATE_STATUS` object.
+- **added**: centralized project bootstrap in `AppComponent.initProjectSubscriptions()` — resolves `last_project`, publishes `project:ws-subscriptions-init` and `storage:last_project`.
+- **added**: WebSocket connection bootstrap in `AppComponent.connectWebsocket()` on `goOnLine`, after Tiledesk services are initialized.
+- **added**: `project:reload-subscriptions` event — re-runs project resolution when the hosting app posts `hasChangedProject`.
+- **changed**: WebSocket subscriptions for online projects and current-project user availability remain in `project-item`, triggered by `project:ws-subscriptions-init`.
+- **changed**: `loadAndStoreProjects()` moved from conversations-list `ngOnInit` to the `go:online` handler.
+- **changed**: conversations-list — loading spinner is cleared when the conversation list is empty after load.
+- **changed**: mobile navigation to conversations-list preserves URL query string (JWT, supportMode, etc.).
+- **changed**: conversation-detail — `decodeURIComponent` for route params; scroll to last message on `ionViewDidEnter` via double `requestAnimationFrame`.
+- **changed**: header-conversations-list — `@Input() roles` type corrected to permission map `{ [key: string]: boolean }`.
+- **added**: WebSocket worker architecture — refactored `websocket-js.ts` with dedicated `websocket.worker.ts`, tab visibility handling, and MQTT keepalive worker.
+- **added**: Agent Desktop integration — `agentDesktop-sdk.js` and `triggerOnUpdateNewConversationBadge` postMessage to sync the new-conversation badge with the hosting app.
+- **added**: external ticket open flow — `triggerOnOpenTicketExternally`, ticket section in message-text-area, and `onOpenTicket` handler in conversation-detail.
+- **added**: `tiledesk_logOut` URL parameter / `Globals.logOut` — controls logout visibility in sidebar-user-details.
+- **added**: permissions refactor — new keys (`CONVERSATION_DETAIL_READ`, `TICKET_ID_READ`, `REQUEST_UNASSIGNED_NOTIFICATION_READ`, `HISTORY_FILTER_BY_AGENT`, etc.) and aggregated `SETTINGS_READ` in sidebar.
+- **bug-fixed**: `undefinedproject/` API error when `hideUnassignedConversations: true` — project fetch now runs in app bootstrap after `ProjectService.initialize()`.
+- **removed**: deprecated `connetWebsocket` method and duplicate `wsService` property from AppComponent.
 
 # 3.4.34 in PROD
 - **added**: role handling in the affected components (sidebar, navbar, conversations list, conversation detail) using shared `hasRole` checks and `ProjectUser.rolePermissions`.
@@ -56,7 +80,7 @@
 - **added**: conversations-list — postMessage to hosting app on conversation selection (event: `onConversationChanged`, data: full conversation object).
 
 # 3.4.32-rc7
-- **added**: ability to change availability status per project for the logged-in user in sidebar-user-detail
+- **added**: ability to change availability status per project for the logged-in user in sidebar-user-details.
 
 # 3.4.32-rc6
 - **bug-fixed**: convertRequestToConversation timestamp wrong unit 
@@ -84,16 +108,118 @@
 - **changed**: API for upload a file/image into chat
 
 # 3.4.30 in PROD
+
+# 3.4.30-rc3
 - **changed**: when the app is in background, play a sound whenever a new message arrives.
 
 # 3.4.29 in PROD
 - **bug-fixed**: web (Chrome >= 144) `ion-content` stopped scrolling on some pages (conversation list / contacts directory / unassigned); removed the forced `--overflow: hidden` and handled scrolling on Ionic’s internal scroll container via `ion-content::part(scroll)`
+
+# 3.4.29-rc2
+- **changed**: minor updates on API to upload file/image into chat
+
+# 3.4.29-rc1
+- **changed**: API for upload a file/image into chat
+
 
 # 3.4.28 in PROD
 - **bug-fixed**: cannot do project subscription if last_project object is not a project_user obj
 
 # 3.4.27 in PROD
 - **bug-fixed**: cannot find route if userFullname contains /
+
+# 3.4.29-rc1
+- **bug-fixed**: web (Chrome >= 144) `ion-content` stopped scrolling on some pages (conversation list / contacts directory / unassigned); removed the forced `--overflow: hidden` and handled scrolling on Ionic’s internal scroll container via `ion-content::part(scroll)`
+
+# 3.4.28-rc1
+- **bug-fixed**: cannot do project subscription if last_project object is not a project_user obj
+
+# 3.4.27-rc26
+- **bug-fixed**: wss push requests twice 
+
+# 3.4.27-rc25
+- **bug-fixed**: projectUserService is not initialized
+
+# 3.4.27-rc24
+- **added**: implementation of multiple message in wss onmessage
+
+# 3.4.27-rc23
+- **added**: keepAlive worker for MQTT connection
+
+# 3.4.27-rc22
+- **added**: new WsWorker to manage iframe chrome throttling while tab is in background or hidden
+
+# 3.4.27-rc21
+- **changed**: new wss reconnect and timeout keepalive 
+- **bug-fixed**: cannot route if senderFullaname contains /
+
+# 3.4.27-rc20
+- **added**: onOpenTicketExternally event in triggerEvents service
+
+# 3.4.27-rc19
+- **added**: window.parent['openTicketOnHDA']
+
+# 3.4.27-rc18
+- **added**: triggerOnUpdateNewConversationBadge to update conversation badge count in parent component
+
+# 3.4.27-rc17
+- **bug-fixed**: setNotification not called when click on a conversation
+
+# 3.4.27-rc16
+- **bug-fixed**: setNotification not called when resolve a conversation
+
+# 3.4.27-rc15
+- **changed**: /images with /img in assets folder
+
+# 3.4.27-rc14
+- **added**: DISPLAY_EDIT_PROFILE brand variable
+- **bug-fixed**: emojii is sent also if is not allowed
+
+# 3.4.27-rc13
+- **added**: ability to mantain logout parameter when redirect to dashboard urls from sidebar component
+
+# 3.4.27-rc12
+- **added**: ability to manage logOut option in sidebar-user-detail with tiledesk_logOut url query params
+
+# 3.4.27-rc11
+- **bug-fixed**: fixed infinite loading in contact list
+
+# 3.4.27-rc10
+- **added**: ability to manage header-conversation-list with roles
+- **bug-fixed**: members in group list not loaded
+
+# 3.4.27-rc9
+- **bug-fixed**: Scrolling to the last message when opening a conversation
+- **bug-fixed**: Loading in the conversation list disabled when removing the last conversation
+
+# 3.4.27-rc8
+- **added**: ability to open ticket to external service
+- **added**: ticketSection env var
+
+# 3.4.27-rc7
+- **bug-fixed**: Scrolling to the last message when opening a conversation
+- **bug-fixed**: Loading in the conversation list disabled when removing the last conversation
+
+# 3.4.27-rc6
+- **bug-fixed**: user for dashboard app is incorrect
+
+# 3.4.27-rc5
+- **added**: managed roles in sidebar e navbar
+- **bug-fixed**: projectId and supportMode url is not saved in localstorage
+
+# 3.4.27-rc4
+- **bug-fixed**: extractUrls function is not able to detect url start with www or without https/http
+- **bug-fixed**: if message is sent with keydown, error on domain check is not showed
+
+# 3.4.27-rc3
+- **bug-fixed**: cannot set user availability if supportMode is enabled and tiledesk_projectID url params is set
+
+# 3.4.27-rc2
+- **bug-fixed**: cannede responses role
+
+# 3.4.27-rc1
+- **added**: managed canned responses with roles
+- **changed**: name in info mesage 
 
 # 3.4.26 in PROD
 
@@ -102,7 +228,8 @@
 
 # 3.4.26-rc1
 - **added**: tiledesk_projectID query param to manage user status
-- **added**: token to manage ticket feature
+- **added**: token to managane ticket feature
+- **added**: getOsCode login into utils.ts
 
 # 3.4.25 in PROD
 - **changed**: pipe marked to support malicious text input
@@ -125,6 +252,24 @@
 # 3.4.22 in PROD
 - **added**: managed allowed_upload_extentions from project settings
 
+# 3.4.21-rc6
+- **added**: managed allowed_upload_extentions from project settings
+
+# 3.4.21-rc5
+- **added**: setConversation as read when agent click on it
+
+# 3.4.21-rc4
+- **added**: ability to init and decrement new conversation count badge
+
+# 3.4.21-rc3
+- **changed**: badge notification for agentDesktop
+
+# 3.4.21-rc2
+- **added**: count in newConversation handler event
+
+# 3.4.21-rc1
+- **added**:  implement badge notification for agentDesktop sw when new conversation is assigned to logged agent
+
 # 3.4.21 in PROD
 
 # 3.4.20 in PROD
@@ -138,8 +283,8 @@
 - **bug-fixed**: minor fix on ion-texarea element with allowed url domain
 
 # 3.4.19-rc1
-- added: ability to check for if emoji is allowd to be sent in message textarea
-- added: ability to check for if url domain  is allowd to be sent in message textarea
+- **added**: ability to check for if emoji is allowd to be sent in message textarea
+- **added**: ability to check for if url domain  is allowd to be sent in message textarea
 
 # 3.4.18 in PROD
 
