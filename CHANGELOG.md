@@ -8,6 +8,12 @@
 ### **Copyright**: 
 *Tiledesk SRL*
 
+# 3.5.0-rc1
+- **changed**: the side menu and the top bar have a new look, aligned with the dashboard.
+- **added**: clicking the avatar opens a user menu with profile, logout, availability and the project plan.
+- **added**: a help menu with support, feedback and what's new.
+- **fixed**: after a reload, or on a smaller window, menu icons and availability status stay visible.
+
 # 3.4.38
 - **fixed**: when the server rejects the stored token (expired session, rotated signing key) the agent is sent to login instead of staying on an empty conversation list
 
