@@ -8,6 +8,8 @@
 ### **Copyright**: 
 *Tiledesk SRL*
 
+# 3.5.0
+
 # 3.4.38
 - **fixed**: when the server rejects the stored token (expired session, rotated signing key) the agent is sent to login instead of staying on an empty conversation list
 
